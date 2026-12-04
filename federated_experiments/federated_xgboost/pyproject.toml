@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "xgboostexample"
+version = "1.1.5"
+description = "Federated Learning with XGBoost"
+license = {file = "LICENSE"}
+dependencies = [
+    "flwr[simulation]>=1.28.0",
+    "flwr-datasets>=0.6.0",
+    "xgboost>=2.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.flwr.app]
+publisher = "flwrlabs"
+fab-format-version = 1
+flwr-version-target = "1.31.0"
+
+[tool.flwr.app.components]
+serverapp = "xgboost_app.server_app:app"
+clientapp = "xgboost_app.client_app:app"
+
+[tool.flwr.app.config]
+num-server-rounds = 50
+local-epochs = 5
+save-model = false
+iid = false
+fraction-train = 1.0
+seed = 90
+dirichlet-alpha = 2.0
+experiment = ""
+
+straggler-alpha = 0.0
+max-delay = 12
+size-intervals = 5
+jitter = 0.01
+change-every = 10
+change-share = 0.3
+spike-prob = 0.0
+dropout-prob = 0.0
+
+# XGBoost parameters
+params.objective = "binary:logistic"
+params.eta = 0.01 # Learning rate
+params.max-depth = 3
+params.eval-metric = "auc"
+params.nthread = 1
+params.num-parallel-tree = 1
+params.subsample = 0.7
+params.tree-method = "hist"
+
+strategy = "default"
+bucket-lam = 5.0
+bucket-min-share = 0.25
+bucket-window = 0.25
+bucket-min-gap = 5
+bucket-regroup-margin = 0.02
+bucket-use-refine = true
+profiling-timeout = 120.0
+
+sel-eps = 0.02
+sel-beta = 1.0
+sel-tol = 0.15
+sel-core-frac = 0.5
+sel-pool-factor = 3.0
+sel-ema = 0.3
